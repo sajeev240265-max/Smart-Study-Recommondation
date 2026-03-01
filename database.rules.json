@@ -1,0 +1,22 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "contacts": {
+      ".read": true,
+      ".write": true,
+      "$contactId": {
+        ".read": true,
+        ".write": "true"
+      }
+    },
+    "recommendations": {
+      ".read": true,
+      ".write": true,
+      "$userId": {
+        ".read": true,
+        ".write": "auth != null"
+      }
+    }
+  }
+}

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study Recommendations - Sajeev Mirthul</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript"
+        src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+    </script>
+    <script type="text/javascript">
+       (function(){
+          emailjs.init({
+            publicKey: "kYU29iP8jcIyCMWRu",
+          });
+       })();
+    </script>
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+        import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBXL6I7g8jdsN2Pjsx2q2QUgWgIz5diRms",
+            authDomain: "study-c9f2c.firebaseapp.com",
+            databaseURL: "https://study-c9f2c-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "study-c9f2c",
+            storageBucket: "study-c9f2c.firebasestorage.app",
+            messagingSenderId: "751025884045",
+            appId: "1:751025884045:web:bffd8afd7e64e674e20bc4",
+            measurementId: "G-GZBYNFRG9T"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const database = getDatabase(app);
+
+        // Make database available globally
+        window.firebaseDB = database;
+    </script>
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .animate-delay-100 { animation-delay: 0.1s; opacity: 0; }
+        .animate-delay-200 { animation-delay: 0.2s; opacity: 0; }
+        .animate-delay-300 { animation-delay: 0.3s; opacity: 0; }
+        .animate-delay-400 { animation-delay: 0.4s; opacity: 0; }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-scale {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-scale:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Dark mode styles */
+        .dark {
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+        
+        .dark body {
+            background: #000000 !important;
+            color: #ffffff !important;
+        }
+        
+        .dark .bg-white {
+            background-color: #2d2d2d !important;
+            color: #ffffff !important;
+        }
+        
+        .dark .bg-gray-900 {
+            background-color: #0a0a0a !important;
+        }
+        
+        .dark .text-gray-900 {
+            color: #ffffff !important;
+        }
+        
+        .dark .text-gray-800 {
+            color: #ffffff !important;
+        }
+        
+        .dark .text-gray-700 {
+            color: #e5e5e5 !important;
+        }
+        
+        .dark .text-gray-600 {
+            color: #b3b3b3 !important;
+        }
+        
+        .dark .text-gray-500 {
+            color: #999999 !important;
+        }
+        
+        .dark .text-gray-400 {
+            color: #b3b3b3 !important;
+        }
+        
+        .dark .text-blue-800 {
+            color: #60a5fa !important;
+        }
+        
+        .dark .text-blue-600 {
+            color: #3b82f6 !important;
+        }
+        
+        .dark .text-blue-400 {
+            color: #60a5fa !important;
+        }
+        
+        .dark .text-blue-300 {
+            color: #93c5fd !important;
+        }
+        
+        .dark .border-gray-300 {
+            border-color: #4a4a4a !important;
+        }
+        
+        .dark .border-gray-200 {
+            border-color: #4a4a4a !important;
+        }
+        
+        .dark .border-gray-800 {
+            border-color: #4a4a4a !important;
+        }
+        
+        .dark .border-blue-200 {
+            border-color: #3b82f6 !important;
+        }
+        
+        .dark .shadow-lg {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3) !important;
+        }
+        
+        .dark .shadow-sm {
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
+        }
+        
+        .dark .hover\\:shadow-lg:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3) !important;
+        }
+        
+        .dark .bg-blue-50 {
+            background-color: #1e3a8a !important;
+        }
+        
+        .dark .bg-purple-50 {
+            background-color: #581c87 !important;
+        }
+        
+        .dark .bg-gradient-to-br {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%) !important;
+        }
+        
+        .dark .bg-gradient-to-r {
+            background: linear-gradient(90deg, #1e40af 0%, #7c3aed 100%) !important;
+        }
+        
+        .dark .from-blue-50 {
+            --tw-gradient-from: #1e3a8a !important;
+        }
+        
+        .dark .to-purple-50 {
+            --tw-gradient-to: #581c87 !important;
+        }
+        
+        .dark .bg-green-100 {
+            background-color: #14532d !important;
+        }
+        
+        .dark .text-green-800 {
+            color: #4ade80 !important;
+        }
+        
+        .dark .bg-yellow-100 {
+            background-color: #713f12 !important;
+        }
+        
+        .dark .text-yellow-800 {
+            color: #facc15 !important;
+        }
+        
+        .dark .bg-red-100 {
+            background-color: #7f1d1d !important;
+        }
+        
+        .dark .text-red-800 {
+            color: #f87171 !important;
+        }
+        
+        .dark .text-yellow-500 {
+            color: #facc15 !important;
+        }
+        
+        .dark .bg-blue-100 {
+            background-color: #1e3a8a !important;
+        }
+        
+        .dark .text-blue-800 {
+            color: #60a5fa !important;
+        }
+        
+        .dark .hover\\:bg-blue-50:hover {
+            background-color: #1e3a8a !important;
+        }
+        
+        .dark .hover\\:bg-gray-50:hover {
+            background-color: #374151 !important;
+        }
+        
+        .dark .hover\\:border-blue-300:hover {
+            border-color: #3b82f6 !important;
+        }
+        
+        .dark .focus\\:ring-blue-500:focus {
+            --tw-ring-color: #3b82f6 !important;
+        }
+        
+        .dark .focus\\:border-transparent:focus {
+            border-color: transparent !important;
+        }
+        
+        .dark .focus\\:outline-none:focus {
+            outline: none !important;
+        }
+        
+        .dark .hover\\:text-blue-300:hover {
+            color: #93c5fd !important;
+        }
+        
+        .dark .hover\\:text-white:hover {
+            color: #ffffff !important;
+        }
+        
+        .dark select {
+            background-color: #374151 !important;
+            color: #ffffff !important;
+            border-color: #4a4a4a !important;
+        }
+        
+        .dark select option {
+            background-color: #374151 !important;
+            color: #ffffff !important;
+        }
+        
+        .dark input[type="checkbox"] {
+            background-color: #374151 !important;
+            border-color: #4a4a4a !important;
+        }
+        
+        .dark input[type="checkbox"]:checked {
+            background-color: #3b82f6 !important;
+        }
+        
+        .dark input[type="text"],
+        .dark input[type="email"],
+        .dark textarea {
+            background-color: #374151 !important;
+            color: #ffffff !important;
+            border-color: #4a4a4a !important;
+        }
+        
+        .dark input[type="text"]::placeholder,
+        .dark input[type="email"]::placeholder,
+        .dark textarea::placeholder {
+            color: #9ca3af !important;
+        }
+        
+        /* Theme toggle button */
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .dark .theme-toggle {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-gray-900">HIRA</h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#about" class="text-gray-700 hover:text-blue-600 transition-colors">About</a>
+                    <a href="#recommendations" class="text-gray-700 hover:text-blue-600 transition-colors">Get Started</a>
+                    <a href="#features" class="text-gray-700 hover:text-blue-600 transition-colors">Features</a>
+                    <a href="contact.html" target="_blank" class="text-gray-700 hover:text-blue-600 transition-colors">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-20">
+        <!-- Hero Section -->
+        <section class="py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-6 animate-fade-in-up">
+                    <span class="gradient-text">Smart Study Recommendations</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto animate-fade-in-up animate-delay-100">
+                    Experience the power of AI-driven personalized learning recommendations tailored to your unique learning style and goals.
+                </p>
+                <div class="flex justify-center space-x-4 animate-fade-in-up animate-delay-200">
+                    <button onclick="scrollToSection('recommendations')" class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                        Get Started
+                    </button>
+                    <button onclick="scrollToSection('about')" class="border border-blue-600 text-blue-600 px-8 py-3 rounded-lg hover:bg-blue-50 transition-colors">
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12 animate-fade-in-up">How It Works</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="text-center animate-fade-in-up animate-delay-100">
+                        <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🎯</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">1. Set Your Profile</h3>
+                        <p class="text-gray-600">Tell us about your skill level, interests, and learning goals</p>
+                    </div>
+                    <div class="text-center animate-fade-in-up animate-delay-200">
+                        <div class="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🤖</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">2. AI Analysis</h3>
+                        <p class="text-gray-600">Our algorithm analyzes your preferences and matches them with curated content</p>
+                    </div>
+                    <div class="text-center animate-fade-in-up animate-delay-300">
+                        <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">📚</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">3. Get Recommendations</h3>
+                        <p class="text-gray-600">Receive personalized study resources tailored just for you</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12 animate-fade-in-up">Key Features</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-lg shadow-lg p-6 hover-scale animate-fade-in-up animate-delay-100">
+                        <div class="text-3xl mb-4">🎯</div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Personalized</h3>
+                        <p class="text-gray-600 text-sm">Tailored recommendations based on your unique learning profile</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 hover-scale animate-fade-in-up animate-delay-200">
+                        <div class="text-3xl mb-4">⚡</div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Instant Results</h3>
+                        <p class="text-gray-600 text-sm">Get recommendations immediately without any waiting</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 hover-scale animate-fade-in-up animate-delay-300">
+                        <div class="text-3xl mb-4">📊</div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Smart Scoring</h3>
+                        <p class="text-gray-600 text-sm">Advanced algorithm considers multiple factors for best matches</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 hover-scale animate-fade-in-up animate-delay-400">
+                        <div class="text-3xl mb-4">🔄</div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Dynamic Updates</h3>
+                        <p class="text-gray-600 text-sm">Change preferences and get new recommendations instantly</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommendations Section -->
+        <section id="recommendations" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12 animate-fade-in-up">Get Your Personalized Recommendations</h2>
+                <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg shadow-lg p-8 animate-fade-in-up animate-delay-100">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <!-- User Profile Form -->
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-6">Your Learning Profile</h3>
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Skill Level</label>
+                                    <select id="skillLevel" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <option value="">Select your skill level</option>
+                                        <option value="Beginner">Beginner</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                        <option value="Advanced">Advanced</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-3">Interests (Select all that apply)</label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 cursor-pointer transition-colors">
+                                            <input type="checkbox" value="Python" class="rounded text-blue-600 focus:ring-blue-500">
+                                            <span class="text-sm font-medium">Python</span>
+                                        </label>
+                                        <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 cursor-pointer transition-colors">
+                                            <input type="checkbox" value="React" class="rounded text-blue-600 focus:ring-blue-500">
+                                            <span class="text-sm font-medium">React</span>
+                                        </label>
+                                        <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 cursor-pointer transition-colors">
+                                            <input type="checkbox" value="Machine Learning" class="rounded text-blue-600 focus:ring-blue-500">
+                                            <span class="text-sm font-medium">Machine Learning</span>
+                                        </label>
+                                        <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 cursor-pointer transition-colors">
+                                            <input type="checkbox" value="Web Design" class="rounded text-blue-600 focus:ring-blue-500">
+                                            <span class="text-sm font-medium">Web Design</span>
+                                        </label>
+                                        <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 cursor-pointer transition-colors">
+                                            <input type="checkbox" value="JavaScript" class="rounded text-blue-600 focus:ring-blue-500">
+                                            <span class="text-sm font-medium">JavaScript</span>
+                                        </label>
+                                        <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 cursor-pointer transition-colors">
+                                            <input type="checkbox" value="Data Science" class="rounded text-blue-600 focus:ring-blue-500">
+                                            <span class="text-sm font-medium">Data Science</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Learning Goals (Optional)</label>
+                                    <textarea id="learningGoals" rows="3" placeholder="What do you want to achieve?" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                                </div>
+
+                                <button onclick="getRecommendations()" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all font-medium">
+                                    Get Personalized Recommendations
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Recommendations Display -->
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-6">Your Recommended Resources</h3>
+                            <div id="recommendationsContainer" class="space-y-4">
+                                <div class="text-center py-12">
+                                    <div class="text-6xl mb-4">📚</div>
+                                    <p class="text-gray-500">
+                                        Complete your profile and click "Get Personalized Recommendations" to see tailored study resources.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-8">Why Choose Smart Recommendations?</h2>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div>
+                            <div class="text-4xl font-bold text-blue-600 mb-2">500+</div>
+                            <p class="text-gray-600">Curated Study Resources</p>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-purple-600 mb-2">95%</div>
+                            <p class="text-gray-600">User Satisfaction Rate</p>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-green-600 mb-2">24/7</div>
+                            <p class="text-gray-600">Available Anytime</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-1 gap-8 text-center">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">AI-Powered Learning Platform</h3>
+                    <p class="text-gray-400 mb-4">
+                        Revolutionizing education through intelligent, adaptive learning experiences that evolve with your progress and unlock your full potential.
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center">
+                <p class="text-gray-400">&copy; 2026 HIRA. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    
+    <script>
+        // Theme toggle functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeIcon.textContent = '☀️';
+            } else {
+                themeIcon.textContent = '🌙';
+            }
+        });
+
+        // Smooth scroll to section
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all animated elements
+        document.querySelectorAll('.animate-fade-in-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Get recommendations function
+        function getRecommendations() {
+            const skillLevel = document.getElementById('skillLevel').value;
+            const learningGoals = document.getElementById('learningGoals').value;
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const interests = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (!skillLevel) {
+                showNotification('Please select your skill level', 'error');
+                return;
+            }
+
+            // Show loading state
+            const container = document.getElementById('recommendationsContainer');
+            container.innerHTML = `
+                <div class="text-center py-12">
+                    <div class="loading-spinner mx-auto mb-4"></div>
+                    <p class="text-gray-600">Analyzing your preferences and finding the perfect resources...</p>
+                </div>
+            `;
+
+            // Simulate API call delay
+            setTimeout(() => {
+                generateRecommendations(skillLevel, interests, learningGoals);
+            }, 1500);
+        }
+
+        // Generate recommendations
+        function generateRecommendations(skillLevel, interests, learningGoals) {
+            // Sample recommendation data
+            const allResources = [
+                {
+                    id: 1,
+                    title: "Introduction to Machine Learning",
+                    description: "Comprehensive guide to ML fundamentals including supervised and unsupervised learning",
+                    category: "Machine Learning",
+                    difficulty: "Beginner",
+                    duration: "6 hours",
+                    topics: ["algorithms", "supervised learning", "unsupervised learning", "data preprocessing"],
+                    rating: 4.8,
+                    url: "https://example.com/ml-intro",
+                    instructor: "Dr. Sarah Johnson",
+                    enrolled: 15420
+                },
+                {
+                    id: 2,
+                    title: "Advanced React Development",
+                    description: "Master React hooks, context, and performance optimization techniques",
+                    category: "Web Development",
+                    difficulty: "Advanced",
+                    duration: "8 hours",
+                    topics: ["react", "hooks", "state management", "performance"],
+                    rating: 4.9,
+                    url: "https://example.com/advanced-react",
+                    instructor: "Michael Chen",
+                    enrolled: 12350
+                },
+                {
+                    id: 3,
+                    title: "Python for Data Science",
+                    description: "Learn Python programming with focus on data analysis and visualization",
+                    category: "Programming",
+                    difficulty: "Intermediate",
+                    duration: "10 hours",
+                    topics: ["python", "pandas", "numpy", "matplotlib", "data analysis"],
+                    rating: 4.7,
+                    url: "https://example.com/python-ds",
+                    instructor: "Emily Rodriguez",
+                    enrolled: 18900
+                },
+                {
+                    id: 4,
+                    title: "Web Design Fundamentals",
+                    description: "Create beautiful and responsive web designs with modern CSS techniques",
+                    category: "Design",
+                    difficulty: "Beginner",
+                    duration: "4 hours",
+                    topics: ["css", "html", "responsive design", "ui/ux", "tailwind"],
+                    rating: 4.6,
+                    url: "https://example.com/web-design",
+                    instructor: "Alex Thompson",
+                    enrolled: 9800
+                },
+                {
+                    id: 5,
+                    title: "Deep Learning with Neural Networks",
+                    description: "Explore neural networks, CNNs, RNNs, and transformer architectures",
+                    category: "Machine Learning",
+                    difficulty: "Advanced",
+                    duration: "12 hours",
+                    topics: ["deep learning", "neural networks", "cnn", "rnn", "transformers"],
+                    rating: 4.9,
+                    url: "https://example.com/deep-learning",
+                    instructor: "Prof. David Kim",
+                    enrolled: 7600
+                },
+                {
+                    id: 6,
+                    title: "JavaScript ES6+ Features",
+                    description: "Modern JavaScript features including async/await, destructuring, and modules",
+                    category: "Programming",
+                    difficulty: "Intermediate",
+                    duration: "5 hours",
+                    topics: ["javascript", "es6", "async programming", "modules", "destructuring"],
+                    rating: 4.7,
+                    url: "https://example.com/js-es6",
+                    instructor: "Lisa Wang",
+                    enrolled: 11200
+                },
+                {
+                    id: 7,
+                    title: "Database Design and SQL",
+                    description: "Master database design principles and SQL query optimization",
+                    category: "Database",
+                    difficulty: "Intermediate",
+                    duration: "6 hours",
+                    topics: ["sql", "database design", "normalization", "query optimization"],
+                    rating: 4.5,
+                    url: "https://example.com/database-sql",
+                    instructor: "Robert Martinez",
+                    enrolled: 8900
+                },
+                {
+                    id: 8,
+                    title: "Cloud Computing with AWS",
+                    description: "Deploy and manage applications on Amazon Web Services",
+                    category: "Cloud Computing",
+                    difficulty: "Advanced",
+                    duration: "8 hours",
+                    topics: ["aws", "cloud computing", "deployment", "scalability", "ec2", "s3"],
+                    rating: 4.8,
+                    url: "https://example.com/aws-cloud",
+                    instructor: "Jennifer Lee",
+                    enrolled: 6700
+                }
+            ];
+
+            // Enhanced recommendation algorithm
+            const scoredResources = [];
+
+            allResources.forEach(resource => {
+                let score = 0;
+
+                // Score based on skill level match
+                const difficultyScores = {'Beginner': 0, 'Intermediate': 1, 'Advanced': 2};
+                const userDifficulty = difficultyScores[skillLevel];
+                const resourceDifficulty = difficultyScores[resource.difficulty];
+                const difficultyMatch = 1 - Math.abs(userDifficulty - resourceDifficulty) / 2;
+                score += difficultyMatch * 4;
+
+                // Score based on interests/topics match
+                const topicMatches = interests.filter(interest => 
+                    resource.topics.some(topic => topic.toLowerCase().includes(interest.toLowerCase())) ||
+                    resource.category.toLowerCase().includes(interest.toLowerCase())
+                ).length;
+                score += topicMatches * 3;
+
+                // Score based on learning goals
+                if (learningGoals) {
+                    const goalWords = learningGoals.toLowerCase().split(' ');
+                    const goalMatches = goalWords.filter(word => 
+                        resource.title.toLowerCase().includes(word) ||
+                        resource.description.toLowerCase().includes(word) ||
+                        resource.topics.some(topic => topic.toLowerCase().includes(word))
+                    ).length;
+                    score += goalMatches * 2;
+                }
+
+                // Add rating bonus
+                score += resource.rating;
+
+                // Add popularity bonus (enrolled students)
+                score += Math.log(resource.enrolled) / 10;
+
+                // Add some randomness for variety
+                score += Math.random() * 1.5;
+
+                scoredResources.push({resource, score});
+            });
+
+            // Sort by score and get top 5
+            scoredResources.sort((a, b) => b.score - a.score);
+            const topRecommendations = scoredResources.slice(0, 5).map(item => item.resource);
+
+            // Update the recommendations display
+            updateRecommendationsDisplay(topRecommendations, interests, skillLevel, learningGoals);
+        }
+
+        // Update recommendations display
+        function updateRecommendationsDisplay(recommendations, interests, skillLevel, learningGoals) {
+            const container = document.getElementById('recommendationsContainer');
+            
+            if (recommendations.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <p class="text-gray-500">No recommendations found. Try selecting more interests!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const recommendationsHtml = recommendations.map((resource, index) => {
+                const difficultyColor = {
+                    'Beginner': 'bg-green-100 text-green-800',
+                    'Intermediate': 'bg-yellow-100 text-yellow-800',
+                    'Advanced': 'bg-red-100 text-red-800'
+                }[resource.difficulty];
+
+                const stars = '★'.repeat(Math.floor(resource.rating)) + '☆'.repeat(5 - Math.floor(resource.rating));
+
+                return `
+                    <div class="border rounded-lg p-6 hover:shadow-lg transition-all hover-scale animate-fade-in-up" style="animation-delay: ${index * 0.1}s">
+                        <div class="flex justify-between items-start mb-3">
+                            <h4 class="font-semibold text-gray-800 text-lg">${resource.title}</h4>
+                            <span class="text-xs ${difficultyColor} px-2 py-1 rounded-full">${resource.difficulty}</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">${resource.description}</p>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-yellow-500">${stars}</span>
+                                <span class="text-sm text-gray-500">${resource.rating}</span>
+                            </div>
+                            <span class="text-sm text-gray-500">⏱ ${resource.duration}</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-gray-600">👨‍🏫 ${resource.instructor}</span>
+                            <span class="text-sm text-gray-600">👥 ${resource.enrolled.toLocaleString()} enrolled</span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <a href="${resource.url}" target="_blank" class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors text-center text-sm font-medium">
+                                Start Learning →
+                            </a>
+                            <button onclick="saveResource(${resource.id})" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                💾
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add reasoning
+            const reasoningHtml = `
+                <div class="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+                    <p class="text-sm text-blue-800">
+                        <strong>🎯 Personalized for you:</strong> Based on your ${skillLevel} skill level${interests.length > 0 ? ` and interests in ${interests.join(', ')}` : ''}, these resources are perfectly tailored to accelerate your learning journey${learningGoals ? ` and help you achieve your goals` : ''}.
+                    </p>
+                </div>
+            `;
+
+            container.innerHTML = reasoningHtml + recommendationsHtml;
+            showNotification('Recommendations generated successfully!', 'success');
+        }
+
+        // Save resource function
+        function saveResource(resourceId) {
+            // In a real app, this would save to a database
+            showNotification('Resource saved to your library!', 'success');
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notificationHtml = `
+                <div id="notification" class="fixed top-20 right-4 z-50 p-4 rounded-lg shadow-lg animate-fade-in-up ${
+                    type === 'success' ? 'bg-green-500 text-white' : 
+                    type === 'error' ? 'bg-red-500 text-white' : 
+                    'bg-blue-500 text-white'
+                }">
+                    ${message}
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', notificationHtml);
+            
+            setTimeout(() => {
+                const notification = document.getElementById('notification');
+                if (notification) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // Handle contact form submission (works for both forms)
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const submitButton = form.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton.textContent;
+            
+            // Show loading state
+            submitButton.textContent = 'Sending...';
+            submitButton.disabled = true;
+            
+            // Get form data (handle both main and quick forms)
+            let name, email, message;
+            
+            if (form.id === 'quick_contact' || form.querySelector('#quick_name')) {
+                // Quick form
+                name = document.getElementById('quick_name').value;
+                email = document.getElementById('quick_email').value;
+                message = document.getElementById('quick_message').value;
+            } else {
+                // Main form
+                name = document.getElementById('from_name').value;
+                email = document.getElementById('from_email').value;
+                message = document.getElementById('message').value;
+            }
+            
+            // Prepare template parameters
+            const templateParams = {
+                from_name: name,
+                from_email: email,
+                message: message
+            };
+            
+            // Send email using EmailJS
+            emailjs.send('service_fgtf4xh', 'template_tpnqow2', templateParams)
+                .then(function(response) {
+                    console.log('SUCCESS!', response.status, response.text);
+                    
+                    // Show success message
+                    showNotification('Thank you for your message! I\'ll get back to you soon.', 'success');
+                    
+                    form.reset();
+                    submitButton.textContent = originalButtonText;
+                    submitButton.disabled = false;
+                    
+                }, function(error) {
+                    console.log('FAILED...', error);
+                    
+                    // Show error message
+                    showNotification('Sorry, there was an error sending your message. Please try again later.', 'error');
+                    
+                    submitButton.textContent = originalButtonText;
+                    submitButton.disabled = false;
+                });
+        }
+    </script>
+</body>
+</html>

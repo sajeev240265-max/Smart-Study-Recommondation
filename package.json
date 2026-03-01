@@ -1,0 +1,26 @@
+{
+  "name": "sajeev-portfolio",
+  "version": "1.0.0",
+  "description": "Personal portfolio website with Smart Study Resource Recommendation ML system",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "cd frontend && npm start",
+    "dev:backend": "cd backend && uvicorn main:app --reload --host 0.0.0.0 --port 8000",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && pip install -r requirements.txt",
+    "build": "cd frontend && npm run build",
+    "start": "cd frontend && npm start"
+  },
+  "keywords": [
+    "portfolio",
+    "react",
+    "machine-learning",
+    "study-recommendation",
+    "personal-website"
+  ],
+  "author": "Sajeev Mirthul",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
